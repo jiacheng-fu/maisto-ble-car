@@ -1,0 +1,132 @@
+# maisto-ble-car
+
+Drive a Maisto Tech Bluetooth RC car from a computer instead of the phone app.
+
+The car ships with no physical remote: it is controlled from the Maisto TECH
+phone app over Bluetooth Low Energy. This repo documents the protocol the app
+uses and provides a small Python library and keyboard driver built on
+[bleak](https://github.com/hbldh/bleak).
+
+## Compatibility
+
+**Tested on exactly one car:**
+
+| | |
+|---|---|
+| Brand | Maisto (Maisto Tech line) |
+| Model | 1:41 Mini Metal 2024 Ford Mustang Dark Horse |
+| Control | Bluetooth Low Energy, phone app only, no remote in the box |
+| Vendor app | Maisto TECH (Android package `com.rxdrone.bletechcar`) |
+| Advertised name | `Maisto Ford Mustang` |
+
+**Not tested on anything else.** Other Maisto Tech cars driven by the same app
+may use the same protocol, but that is a guess. The app also contains 13- and
+16-byte packet formats for other products, which this library does not send.
+
+**Will not work with:**
+
+- Maisto cars that come with a 2.4 GHz handheld remote. Those do not use
+  Bluetooth.
+- RC cars from other brands, unless they happen to expose the same GATT
+  service (`ae30`).
+
+If you try another model, `python probe.py` lists the services it exposes;
+see [docs/protocol.md](docs/protocol.md) for what to compare against.
+
+## Status
+
+| Part | State |
+|---|---|
+| Protocol: packet format, checksum, status frame | Verified on the car |
+| Finding the car by name and connecting without pairing | Verified on the car (Windows 11) |
+| Headlights and drive tests in `probe.py` | Verified on the car (Windows 11) |
+| Keyboard driving (`wasd.py`) | Verified on the car with an earlier Windows-only key reader; the current cross-platform version has not been driven yet |
+| Pulsed "half" steering (Shift in `wasd.py`) | Implemented, effect on the car not measured |
+| `Car` driver class | Unit-tested for packet contents, not yet run against the car |
+| macOS and Linux | Not yet run |
+
+## Quick start
+
+    python -m venv .venv
+    .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
+    pip install -r requirements.txt
+    python -m pytest tests          # 4 tests, no hardware needed
+
+Switch the car on and close the phone app (it would otherwise hold the
+connection), then:
+
+    python probe.py --test lights   # headlights blink three times; the car does not move
+    python wasd.py                  # drive with WASD or the arrow keys
+
+Keys in `wasd.py`: W/S or Up/Down for throttle, A/D or Left/Right to steer,
+Shift for a gentler pulsed turn, 1/2/3 for speed, L for headlights, Q or Esc
+to quit. Start on speed 1.
+
+On macOS the terminal needs Bluetooth and Input Monitoring permission.
+
+## Using it from code
+
+```python
+import asyncio
+from maisto_ble import Car
+
+async def main():
+    async with Car() as car:            # scans for the car, connects, stops it on exit
+        car.set(steer=0, throttle=0.5)  # steer: -1 left, 0 centre, +1 right
+        await asyncio.sleep(1)
+        car.set(steer=1, throttle=0.5, lights=True)
+        await asyncio.sleep(1)
+
+asyncio.run(main())
+```
+
+`Car` resends the latest command every 40 ms, as the app does. `throttle` runs
+from -1.0 to 1.0 and is scaled by `max_throttle` (default `0x50`, a moderate
+top speed).
+
+For raw access, `maisto_ble.packet(steer, throttle, flags)` returns the eight
+bytes to write to the control characteristic.
+
+## Protocol in brief
+
+Write to characteristic `0000ae03-0000-1000-8000-00805f9b34fb` in service
+`0000ae30-…`, without response, every 40 ms:
+
+    66  steer  80  throttle  80  flags  xor  99
+
+- `80` is neutral for steering and throttle; throttle above `80` is forward.
+- Flag `40` turns the headlights on.
+- `xor` is the XOR of the five bytes before it.
+
+The car reports battery percentage and light state on `0000ae05-…`. Full
+details and how it was worked out are in [docs/protocol.md](docs/protocol.md).
+
+## What the hardware does
+
+- **Steering is three-position:** full left, centre, full right. Values in
+  between are accepted but act the same as full lock.
+- **Throttle is proportional.**
+- **The car keeps acting on its last packet.** Always send neutral before
+  disconnecting. `Car` and `wasd.py` do this on a normal exit; if a script is
+  killed mid-drive, the car keeps going until it is switched off.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `maisto_ble/protocol.py` | Packet builder, status decoder, device discovery |
+| `maisto_ble/car.py` | Async driver that resends the latest command at 25 Hz |
+| `maisto_ble/keys.py` | Cross-platform held-key reading (pynput) |
+| `wasd.py` | Keyboard driving |
+| `probe.py` | Connect, list GATT services, print status, lights/drive tests |
+| `scan.py` | BLE scan with a baseline diff, for finding an unknown device |
+| `docs/protocol.md` | Protocol write-up |
+
+## Note
+
+This project is not affiliated with or endorsed by Maisto or Ford. Product
+names are used only to identify the hardware. The protocol notes describe what
+the car accepts over the air so it can be driven from other software; no
+vendor code is included.
+
+MIT licensed.
