@@ -11,7 +11,7 @@ uses and provides a small Python library and keyboard driver built on
 
 ## Compatibility
 
-**Tested on exactly one car:**
+**Driven and verified:**
 
 | | |
 |---|---|
@@ -21,9 +21,25 @@ uses and provides a small Python library and keyboard driver built on
 | Vendor app | Maisto TECH (Android package `com.rxdrone.bletechcar`) |
 | Advertised name | `Maisto Ford Mustang` |
 
-**Not tested on anything else.** Other Maisto Tech cars driven by the same app
-may use the same protocol, but that is a guess. The app also contains 13- and
-16-byte packet formats for other products, which this library does not send.
+**Expected to work, not yet driven:** the other cars the same app controls.
+The app's car-driving screen has a single code path: it connects to service
+`ae30` and sends the same 8-byte packet whatever the car is called, with no
+per-model branching. The app also carries this list of Bluetooth names that
+the car's control board can be set to, which points to one shared board
+across the range:
+
+- `Maisto Ford Mustang` (verified)
+- `Maisto MB G-Class`, `Maisto MB G-Class Pol`, `Maisto MB G-Class Emer`
+- `Maisto VW Van "Samba"`
+- `Maisto Audi e-tron Sport`, `Maisto Audi Pol`
+- `Maisto Bugatti Chiron`
+- `Maisto FXX-K Evo`
+- `Maisto Ferrari 296 GTB`
+- `Macan`
+
+That is evidence from reading the app, not from driving those cars. Steering
+range, lights and top speed may differ per model. If you have one, run
+`python probe.py --test lights` and please open an issue with the result.
 
 **Will not work with:**
 

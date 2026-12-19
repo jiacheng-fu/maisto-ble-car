@@ -9,6 +9,7 @@ NOTIFY = "0000ae05-0000-1000-8000-00805f9b34fb"
 
 NEUTRAL = 0x80
 LIGHT = 0x40
+NAME_PREFIXES = ("Maisto", "Macan")  # names the vendor app lists for cars in this range
 PERIOD = 0.04  # the vendor app resends the control packet every 40 ms
 
 
@@ -45,6 +46,6 @@ async def find_car(timeout=10.0):
     found = await BleakScanner.discover(timeout=timeout, return_adv=True)
     for address, (device, adv) in found.items():
         name = adv.local_name or device.name or ""
-        if SERVICE in adv.service_uuids or name.startswith("Maisto"):
+        if SERVICE in adv.service_uuids or name.startswith(NAME_PREFIXES):
             return address
     return None

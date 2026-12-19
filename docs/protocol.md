@@ -47,8 +47,26 @@ Eight bytes, written to `ae03` every 40 ms (25 Hz):
 Examples: neutral is `66 80 80 80 80 00 00 99`; headlights on is
 `66 80 80 80 80 40 40 99`.
 
-The app contains 13- and 16-byte variants of the same packet for other
-products. This car accepts the 8-byte form.
+The app contains 13- and 16-byte variants of the same packet. Those are sent
+from other screens in the app, selected by a protocol version reported by the
+device. The Bluetooth car-driving screen only ever sends the 8-byte form.
+
+## Other cars in the range
+
+Only the Ford Mustang Dark Horse has been driven. Two things in the app
+suggest the rest of the range behaves the same:
+
+- The car-driving screen does not look at the device name when building
+  packets. Every car that exposes service `ae30` gets the same 8-byte packet.
+- A settings dialog can write a new Bluetooth name to the car's board, chosen
+  from a fixed list: `Maisto MB G-Class`, `Maisto VW Van "Samba"`,
+  `Maisto Audi e-tron Sport`, `Maisto Bugatti Chiron`, `Maisto FXX-K Evo`,
+  `Macan`, `Maisto Ford Mustang`, `Maisto Ferrari 296 GTB`,
+  `Maisto MB G-Class Pol`, `Maisto MB G-Class Emer`, `Maisto Audi Pol`, and
+  two names in Chinese. One board that can be renamed to any model is the
+  simplest reading of that.
+
+This has not been confirmed on hardware for any model but the Mustang.
 
 ## Status frame
 
