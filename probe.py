@@ -14,7 +14,7 @@ The app also has 13- and 16-byte forms; this car accepts the 8-byte one.
 
 Usage:
     python probe.py                      # scan, connect, list services, read status
-    python probe.py --address XX:XX:..   # skip the scan
+    python probe.py --address ADDRESS    # skip the scan (address as printed by a previous run)
     python probe.py --test lights        # blink headlights (car does not move)
     python probe.py --test drive         # creep forward ~0.5 s, then stop
 """

@@ -1,5 +1,7 @@
 # maisto-ble-car
 
+[![tests](https://github.com/jiacheng-fu/maisto-ble-car/actions/workflows/tests.yml/badge.svg)](https://github.com/jiacheng-fu/maisto-ble-car/actions/workflows/tests.yml)
+
 Drive a Maisto Tech Bluetooth RC car from a computer instead of the phone app.
 
 The car ships with no physical remote: it is controlled from the Maisto TECH
@@ -33,24 +35,49 @@ may use the same protocol, but that is a guess. The app also contains 13- and
 If you try another model, `python probe.py` lists the services it exposes;
 see [docs/protocol.md](docs/protocol.md) for what to compare against.
 
+## Platforms
+
+The code has no operating-system-specific paths: Bluetooth goes through
+bleak and key reading through pynput, both of which support all three.
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Bluetooth backend (via bleak) | WinRT | CoreBluetooth | BlueZ |
+| Permissions | none | Bluetooth for the terminal app; Input Monitoring for `wasd.py` | user must be allowed to use BlueZ (usually the default) |
+| Keyboard driving | works anywhere | needs Input Monitoring, otherwise keys do nothing | needs an X11 session; not Wayland |
+| Device address looks like | MAC address | CoreBluetooth UUID | MAC address |
+| Hardware-free tests (CI) | run on every push | run on every push | run on every push |
+| Driven the real car | yes | not yet | not yet |
+
+You never need to type an address: every script finds the car by name. An
+address copied from one machine will not work on another running macOS,
+because macOS assigns its own identifiers.
+
 ## Status
 
 | Part | State |
 |---|---|
 | Protocol: packet format, checksum, status frame | Verified on the car |
-| Finding the car by name and connecting without pairing | Verified on the car (Windows 11) |
-| Headlights and drive tests in `probe.py` | Verified on the car (Windows 11) |
-| Keyboard driving (`wasd.py`) | Verified on the car with an earlier Windows-only key reader; the current cross-platform version has not been driven yet |
+| Finding the car by name and connecting without pairing | Verified on the car |
+| Headlights and drive tests in `probe.py` | Verified on the car |
+| Keyboard driving (`wasd.py`) | Verified on the car with an earlier key reader; the current pynput version has not been driven yet |
 | Pulsed "half" steering (Shift in `wasd.py`) | Implemented, effect on the car not measured |
 | `Car` driver class | Unit-tested for packet contents, not yet run against the car |
-| macOS and Linux | Not yet run |
+
+All on-car verification so far was done from Windows 11; see the Platforms
+table.
 
 ## Quick start
 
+    git clone https://github.com/jiacheng-fu/maisto-ble-car
+    cd maisto-ble-car
     python -m venv .venv
-    .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
-    pip install -r requirements.txt
-    python -m pytest tests          # 4 tests, no hardware needed
+
+Activate the environment (`source .venv/bin/activate` on macOS and Linux,
+`.venv\Scripts\activate` on Windows), then:
+
+    pip install ".[keyboard,dev]"
+    python -m pytest tests          # 5 tests, no hardware needed
 
 Switch the car on and close the phone app (it would otherwise hold the
 connection), then:
@@ -62,7 +89,8 @@ Keys in `wasd.py`: W/S or Up/Down for throttle, A/D or Left/Right to steer,
 Shift for a gentler pulsed turn, 1/2/3 for speed, L for headlights, Q or Esc
 to quit. Start on speed 1.
 
-On macOS the terminal needs Bluetooth and Input Monitoring permission.
+To use only the library from your own code, `pip install .` is enough; it
+pulls in bleak and nothing else.
 
 ## Using it from code
 
@@ -116,7 +144,7 @@ details and how it was worked out are in [docs/protocol.md](docs/protocol.md).
 |---|---|
 | `maisto_ble/protocol.py` | Packet builder, status decoder, device discovery |
 | `maisto_ble/car.py` | Async driver that resends the latest command at 25 Hz |
-| `maisto_ble/keys.py` | Cross-platform held-key reading (pynput) |
+| `maisto_ble/keys.py` | Held-key reading on any OS (pynput) |
 | `wasd.py` | Keyboard driving |
 | `probe.py` | Connect, list GATT services, print status, lights/drive tests |
 | `scan.py` | BLE scan with a baseline diff, for finding an unknown device |

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maisto-ble-car"
+version = "0.1.0"
+description = "BLE control of the Maisto Tech 1:41 Mini Metal Ford Mustang Dark Horse"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["bleak"]
+
+[project.optional-dependencies]
+keyboard = ["pynput"]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["maisto_ble"]

@@ -7,7 +7,7 @@
     L          toggle headlights
     Q or Esc   quit
 
-Run:  python wasd.py [BLE address]
+Run:  python wasd.py [address]     (address as printed by probe.py; scans if omitted)
 Keys are read system-wide while this runs, so they work even if the
 terminal loses focus. Quit before typing elsewhere.
 """

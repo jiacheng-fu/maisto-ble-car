@@ -1,3 +1,0 @@
-bleak
-pynput
-pytest

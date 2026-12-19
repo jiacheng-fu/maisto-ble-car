@@ -34,7 +34,12 @@ def parse_status(data):
 
 
 async def find_car(timeout=10.0):
-    """Scan for the car and return its BLE address, or None."""
+    """Scan for the car and return its address, or None.
+
+    The address is whatever the OS uses to identify the device: a MAC address
+    on Windows and Linux, a CoreBluetooth UUID on macOS. Either can be passed
+    back to Car(address) or the scripts, on the same machine.
+    """
     from bleak import BleakScanner
 
     found = await BleakScanner.discover(timeout=timeout, return_adv=True)

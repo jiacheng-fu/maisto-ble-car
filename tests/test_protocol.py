@@ -29,3 +29,14 @@ def test_car_driver_builds_the_expected_packets():
     assert car._packet() == packet(steer=0x01, throttle=0xA8, flags=LIGHT)
     car.set(steer=5, throttle=-3)  # clamped
     assert car._packet() == packet(steer=0xFF, throttle=0x30, flags=LIGHT)
+
+
+def test_key_names_do_not_depend_on_the_os_key_classes():
+    from types import SimpleNamespace as Key
+
+    from maisto_ble.keys import _name
+
+    assert _name(Key(char="W")) == "w"
+    assert _name(Key(name="shift_r")) == "shift"
+    assert _name(Key(name="esc")) == "esc"
+    assert _name(Key(char=None)) is None

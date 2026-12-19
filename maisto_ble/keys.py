@@ -1,29 +1,41 @@
-"""Cross-platform 'is this key held down' via pynput.
+"""'Is this key held down', on any OS, via pynput.
 
-Keys are read system-wide. On macOS the terminal running this needs
-Input Monitoring permission (System Settings > Privacy & Security).
+Keys are read system-wide, so they work even if the terminal loses focus.
+
+    Windows   no setup
+    macOS     the terminal app needs Input Monitoring permission
+              (System Settings > Privacy & Security); without it keys do nothing
+    Linux     needs an X11 session; under Wayland pynput cannot see global keys
 """
-from pynput import keyboard
-
 _held = set()
 _listener = None
 
 
 def _name(key):
-    if isinstance(key, keyboard.KeyCode):
-        return key.char.lower() if key.char else None
-    return key.name.split("_")[0]  # shift_r -> shift
+    char = getattr(key, "char", None)
+    if char:
+        return char.lower()
+    name = getattr(key, "name", None)
+    return name.split("_")[0] if name else None  # shift_r -> shift
 
 
 def _start():
     global _listener
-    if _listener is None:
-        _listener = keyboard.Listener(
-            on_press=lambda k: _held.add(_name(k)),
-            on_release=lambda k: _held.discard(_name(k)),
-        )
-        _listener.daemon = True
-        _listener.start()
+    if _listener is not None:
+        return
+    try:
+        from pynput import keyboard
+    except Exception as e:  # pynput raises at import when there is no display to attach to
+        raise RuntimeError(
+            "Keyboard input is unavailable: pynput could not start "
+            f"({type(e).__name__}: {e}). On Linux this needs an X11 session."
+        ) from e
+    _listener = keyboard.Listener(
+        on_press=lambda k: _held.add(_name(k)),
+        on_release=lambda k: _held.discard(_name(k)),
+    )
+    _listener.daemon = True
+    _listener.start()
 
 
 def down(*names):
