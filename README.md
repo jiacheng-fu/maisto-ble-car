@@ -62,7 +62,7 @@ bleak and key reading through pynput, both of which support all three.
 | Permissions | none | Bluetooth for the terminal app; Input Monitoring for `wasd.py` | user must be allowed to use BlueZ (usually the default) |
 | Keyboard driving | works anywhere | needs Input Monitoring, otherwise keys do nothing | needs an X11 session; not Wayland |
 | Device address looks like | MAC address | CoreBluetooth UUID | MAC address |
-| Hardware-free tests (CI) | run on every push | run on every push | run on every push |
+| Hardware-free tests (CI) | run on every push | run when started by hand | run on every push |
 | Driven the real car | yes | not yet | not yet |
 
 You never need to type an address: every script finds the car by name. An
